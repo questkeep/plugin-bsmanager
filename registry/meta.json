@@ -2,7 +2,7 @@
   "id": "bsmanager",
   "name": "BSManager",
   "summary": "Lists the Beat Saber instances managed by BSManager as games.",
-  "description": "A store plugin that reads the instances BSManager keeps and lists each Beat Saber instance as a game in Questkeep, so you can start a modded instance from your library. You choose the folder that holds your instances in the plugin's settings.",
+  "description": "A store plugin that reads the instances BSManager keeps and lists each Beat Saber instance as a game in Questkeep, so you can start a modded instance from your library. There is nothing to set up: the plugin finds BSManager and its instances folder by itself, from BSManager's own settings.",
   "author": "Questkeep",
   "repository": "https://github.com/questkeep/plugin-bsmanager",
   "license": "MIT",
