@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Packs the plugin into dist/bsmanager-<version>.zip: plugin.json, provider.wasm, icon.svg,
-// README.md and LICENSE at the top level of the zip. Run the build first (pnpm/npm run build).
+// README.md and LICENSE at the top level of the zip. Run the build first (pnpm/pnpm build).
 //
 //   node scripts/pack.mjs
 //

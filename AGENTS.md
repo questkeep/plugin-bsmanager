@@ -8,10 +8,10 @@ Guide for humans and coding agents working on the Questkeep BSManager plugin.
 |---|---|
 | Format check / clippy / tests | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` |
 | Build `provider.wasm` (needs the `wasm32-wasip2` target, set up by `mise install`) | `./build.ps1` or `./build.sh` |
-| Script tests (release tooling, zip, manifest rules) | `npm test` |
+| Script tests (release tooling, zip, manifest rules) | `pnpm test` |
 | Pack `dist/bsmanager-<version>.zip` (prints sha256, size) | `node scripts/pack.mjs` |
-| Add a changeset (every user-visible PR) | `npm run changeset -- add <major\|minor\|patch> "summary"` |
-| Version, pending changesets, next version | `npm run changeset -- status` |
+| Add a changeset (every user-visible PR) | `pnpm changeset add <major\|minor\|patch> "summary"` |
+| Version, pending changesets, next version | `pnpm changeset status` |
 
 CI (`.github/workflows/ci.yml`) and the release build run on `ubuntu-latest` (the plugin only returns
 mount paths and builds to wasm32-wasip2, so Windows is not needed there). Locally on Windows run

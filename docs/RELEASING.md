@@ -14,8 +14,8 @@ Show the instance's Beat Saber version in the game's name.
 ```
 
 ```sh
-npm run changeset -- add <major|minor|patch> "<summary>"   # creates .changeset/<random>.md
-npm run changeset -- status                                 # current version, pending files, next version
+pnpm changeset add <major|minor|patch> "<summary>" [--slug <words>]   # creates .changeset/<yyyyMMddHHmmss>-<slug>.md
+pnpm changeset status                                                 # current version, pending files, next version
 ```
 
 - Add one per user-visible change. Docs/CI-only changes need none. CI posts a warning (never a
@@ -90,5 +90,5 @@ registry entry and later ones keep it in sync. Edit `registry/meta.json` here, n
 
 ## Without GitHub
 
-`npm run build` (or `./build.sh` on Linux and macOS, `./build.ps1` on Windows) then `node scripts/pack.mjs` produces the same zip locally in
+`pnpm build` (or `./build.sh` on Linux and macOS, `./build.ps1` on Windows) then `node scripts/pack.mjs` produces the same zip locally in
 `dist/`.

@@ -125,7 +125,7 @@ Needs Rust with the target `wasm32-wasip2` and Node 26 for the scripts; `mise in
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test                      # parsing logic against tests/fixtures
-npm test                        # release script and packaging tests
+pnpm test                       # release script and packaging tests
 ./build.ps1                     # or ./build.sh: builds provider.wasm next to plugin.json
 node scripts/pack.mjs           # dist/bsmanager-<version>.zip, prints sha256 and size
 ```
@@ -161,7 +161,7 @@ questkeep-plugin-sdk = { path = "../questkeep/crates/questkeep-plugin-sdk" }
 
 ## Releasing
 
-Every user-visible change adds a changeset (`npm run changeset -- add minor "summary"`). A manual
+Every user-visible change adds a changeset (`pnpm changeset add minor "summary"`). A manual
 GitHub Actions run turns them into a version, a tagged commit and a GitHub release with the zip,
 and prints the registry entry to paste. See [docs/RELEASING.md](docs/RELEASING.md).
 
