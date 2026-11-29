@@ -84,6 +84,17 @@ repository's `docs/PLUGIN_REGISTRY.md`) points at the release zip and pins its s
   branch `bsmanager-vX.Y.Z` and opens the PR. If the variable or secret is missing, or the step
   fails, the release still succeeds and says so in the log.
 
+The pull request's description is the registry's own pull request template
+(`.github/PULL_REQUEST_TEMPLATE.md` of `questkeep/plugins`), filled in by
+`scripts/release/registry-pr-body.mjs`. It keeps the one kind of change (new plugin or new
+version), removes the items about permissions the plugin does not use, and ticks only what the
+workflow checked: the registry's `node scripts/validate.mjs --online` with the new version (which
+also covers the zip and its hash), a public repository with a license that matches `meta.json`, and
+a zip built from the tagged source. It lists the permissions from `plugin.json`. Write why the
+plugin needs them (or, for an extension, what it does with its trust) in `registry/permissions.md`:
+its text goes into the pull request and ticks that item. Confirm the unticked items in the pull
+request yourself. If `validate.mjs` failed, its output is in the description.
+
 The listing itself (`registry/meta.json` and `icon.svg` of this repository) is copied into
 `plugins/bsmanager/` by the same pull request on every release, so the first release creates the
 registry entry and later ones keep it in sync. Edit `registry/meta.json` here, not in the registry.

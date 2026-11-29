@@ -281,6 +281,8 @@ jobs:
         continue-on-error: true
         env:
           REGISTRY_TOKEN: ${{ steps.registry-token.outputs.token }}
+          # Reads this repository's visibility and license for the pull request's checklist.
+          REPO_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$REGISTRY_TOKEN" ]; then
             echo "::notice::No registry token (PLUGIN_RELEASE_APP_ID / PLUGIN_RELEASE_APP_PRIVATE_KEY): add the registry entry from the release notes to ${REGISTRY_REPO} by hand."
@@ -312,6 +314,31 @@ jobs:
             echo "::notice::The registry already lists v${VERSION}."
             exit 0
           fi
+          # What the pull request template asks, as far as this workflow can check it. The body is
+          # the registry's own template (.github/PULL_REQUEST_TEMPLATE.md), filled in by
+          # scripts/release/registry-pr-body.mjs; unchecked items stay for the author.
+          is_new=true
+          git cat-file -e "HEAD:plugins/bsmanager/versions.json" 2> /dev/null && is_new=false
+          # The registry's own checks, with the new version downloaded (before the commit: they
+          # compare with HEAD to find the new entries).
+          validated=false
+          node scripts/validate.mjs --online > "$RUNNER_TEMP/validate.log" 2>&1 && validated=true
+          # Public, licensed, and the repository meta.json names.
+          repo_ok=false
+          info="$(GH_TOKEN="$REPO_TOKEN" gh api "repos/${GITHUB_REPOSITORY}" --jq '"\(.private) \(.license.spdx_id // "")"' || true)"
+          meta_repo="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).repository ?? ""' "plugins/bsmanager/meta.json")"
+          if [ "${info%% *}" = "false" ] && [ -n "${info#* }" ] && [ "${info#* }" != "NOASSERTION" ] \
+            && [ "${meta_repo,,}" = "https://github.com/${GITHUB_REPOSITORY,,}" ]; then
+            repo_ok=true
+          fi
+          min_app="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).minApp' "$RUNNER_TEMP/artifacts/package/registry-entry.json")"
+          node "$GITHUB_WORKSPACE/scripts/release/registry-pr-body.mjs" \
+            --template .github/PULL_REQUEST_TEMPLATE.md --min-app "$min_app" --new "$is_new" \
+            --validated "$validated" --repo-ok "$repo_ok" --validate-log "$RUNNER_TEMP/validate.log" \
+            --release-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${VERSION}" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --out "$RUNNER_TEMP/pr-body.md"
+
           git config user.name "questkeep-plugin-release[bot]"
           git config user.email "noreply@github.com"
           git commit -m "feat(bsmanager): v${VERSION}"
@@ -319,4 +346,4 @@ jobs:
           retry git push origin "$branch"
           gh pr create --repo "$REGISTRY_REPO" --head "$branch" \
             --title "bsmanager v${VERSION}" \
-            --body "Adds BSManager plugin v${VERSION} (release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${VERSION})."
+            --body-file "$RUNNER_TEMP/pr-body.md"
